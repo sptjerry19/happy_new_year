@@ -1,406 +1,499 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <title>Bốc Lì Xì May Mắn</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- Tailwind CSS CDN (chỉ dùng CSS, không dùng thư viện JS ngoài) -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bốc Lì Xì May Mắn</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Tailwind CSS CDN (chỉ dùng CSS, không dùng thư viện JS ngoài) -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
-  <style>
-    /* Màu nền Tết và font chung */
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, #ffecd2 0, #ff4b2b 40%, #7c0a02 100%);
-      min-height: 100vh;
-    }
-
-    /* Hiệu ứng hover cho bao lì xì */
-    .lixi-card {
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
-      background: linear-gradient(145deg, #b30000, #ff4040);
-      border-radius: 1.5rem;
-      border: 2px solid rgba(255, 215, 0, 0.8);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .lixi-card::before {
-      /* Hoa văn nhẹ */
-      content: "";
-      position: absolute;
-      inset: -40%;
-      background-image: radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.12) 0, transparent 60%),
-        radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.1) 0, transparent 55%);
-      opacity: 0.8;
-      pointer-events: none;
-    }
-
-    .lixi-card:hover {
-      transform: translateY(-6px) scale(1.03);
-      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.45);
-      cursor: pointer;
-    }
-
-    /* Ruy băng vàng giữa bao lì xì */
-    .lixi-ribbon {
-      background: linear-gradient(90deg, #ffd700, #fff7a0, #ffd700);
-      box-shadow: inset 0 0 0 1px rgba(128, 64, 0, 0.4);
-    }
-
-    /* Icon đồng tiền tròn */
-    .coin {
-      background: radial-gradient(circle at 30% 30%, #fff9c4 0, #ffd700 40%, #e6b800 65%, #b8860b 100%);
-      box-shadow: 0 0 0 2px rgba(120, 63, 4, 0.8), 0 6px 10px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Hiệu ứng rung nhẹ khi click */
-    @keyframes shake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      20% { transform: translate(-2px, 1px) rotate(-2deg); }
-      40% { transform: translate(2px, -1px) rotate(2deg); }
-      60% { transform: translate(-2px, 1px) rotate(-1deg); }
-      80% { transform: translate(2px, -1px) rotate(1deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
-    }
-
-    .animate-shake {
-      animation: shake 0.4s ease-in-out;
-    }
-
-    /* Hiệu ứng mở bao lì xì (scale + fade out) */
-    @keyframes openEnvelope {
-      0% { transform: scale(1); opacity: 1; }
-      100% { transform: scale(0.3) rotate(10deg); opacity: 0; }
-    }
-
-    .animate-open {
-      animation: openEnvelope 0.45s ease forwards;
-    }
-
-    /* Hiệu ứng số tiền scale từ nhỏ đến lớn */
-    @keyframes moneyPop {
-      0% { transform: scale(0.1); opacity: 0; }
-      60% { transform: scale(1.1); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .animate-money-pop {
-      animation: moneyPop 0.5s ease-out forwards;
-    }
-
-    /* Confetti đơn giản */
-    .confetti-piece {
-      position: fixed;
-      width: 8px;
-      height: 16px;
-      top: -20px;
-      border-radius: 2px;
-      opacity: 0.9;
-      pointer-events: none;
-      z-index: 40;
-    }
-
-    @keyframes confettiFall {
-      0% {
-        transform: translate3d(0, -100%, 0) rotateZ(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translate3d(0, 110vh, 0) rotateZ(360deg);
-        opacity: 0.3;
-      }
-    }
-
-    /* Responsive nhỏ cho mobile */
-    @media (max-width: 640px) {
-      .lixi-card {
-        width: 220px;
-        height: 360px;
-      }
-    }
-
-    @media (min-width: 641px) {
-      .lixi-card {
-        width: 260px;
-        height: 420px;
-      }
-    }
-
-    /* Cụm GIF trang trí (chỉ hiện sau khi bốc lì xì) */
-    .gif-wall {
-      display: none;
-    }
-
-    .gif-wall.show {
-      display: block;
-    }
-
-    /* Nháy nhẹ khi đổi GIF theo mệnh giá */
-    @keyframes gifSwapPop {
-      0% { transform: translateY(2px) scale(0.99); filter: saturate(0.95); }
-      55% { transform: translateY(0) scale(1.01); filter: saturate(1.08); }
-      100% { transform: translateY(0) scale(1); filter: saturate(1); }
-    }
-
-    .gif-wall.swap {
-      animation: gifSwapPop 0.35s ease-out;
-    }
-
-    .gif-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 215, 0, 0.35);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
-      backdrop-filter: blur(6px);
-    }
-
-    .gif-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 0.75rem;
-    }
-  </style>
-</head>
-<body class="flex items-center justify-center text-white">
-  <!-- Container chính -->
-  <div id="app" class="w-full min-h-screen flex flex-col items-center justify-center px-4 relative">
-    <!-- Tiêu đề -->
-    <div class="text-center mb-5 space-y-2">
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-wide text-yellow-300 drop-shadow-lg">
-        Bốc Lì Xì May Mắn
-      </h1>
-      <p class="text-sm sm:text-base text-yellow-100/90">
-        Chạm vào bao lì xì để nhận lộc đầu năm nhé!
-      </p>
-    </div>
-
-    <!-- GIF trang trí: chỉ hiển thị sau khi bốc lì xì -->
-    <div
-      id="gifWall"
-      class="gif-wall mb-6 w-full max-w-md mx-auto"
-      aria-label="GIF chúc mừng"
-    >
-      <div class="gif-card rounded-xl p-1 aspect-[4/5] overflow-hidden">
-        <img id="gif1" class="gif-img" alt="GIF chúc mừng năm mới" loading="lazy" />
-      </div>
-      <p class="text-center mt-2 text-[11px] text-yellow-100/70">
-        GIF sẽ đổi theo mệnh giá bạn nhận được. (Cần Internet để tải)
-      </p>
-    </div>
-
-    <!-- Bao lì xì -->
-    <button
-      id="lixiButton"
-      class="lixi-card relative flex flex-col items-center justify-between py-10 px-6 focus:outline-none"
-      aria-label="Bốc lì xì may mắn"
-    >
-      <!-- Chữ Phúc -->
-      <div class="flex-1 flex flex-col items-center justify-center z-10">
-        <div class="coin w-20 h-20 rounded-full flex items-center justify-center mb-4">
-          <span class="text-3xl font-extrabold text-red-800 drop-shadow">福</span>
-        </div>
-        <div class="text-center space-y-1">
-          <p class="text-lg font-semibold tracking-widest text-yellow-200">
-            LÌ XÌ
-          </p>
-          <p class="text-xs uppercase tracking-[0.2em] text-yellow-100/90">
-            Chúc Mừng Năm Mới
-          </p>
-        </div>
-      </div>
-
-      <!-- Ruy băng vàng -->
-      <div class="lixi-ribbon w-full py-2 mt-6 mb-2 flex items-center justify-center z-10">
-        <span class="text-xs font-bold uppercase tracking-[0.25em] text-red-900">
-          MỞ BAO LÌ XÌ
-        </span>
-      </div>
-
-      <!-- Họa tiết góc -->
-      <div class="absolute -top-1 -left-1 w-16 h-16 border-t-4 border-l-4 border-yellow-300/80 opacity-60"></div>
-      <div class="absolute -bottom-1 -right-1 w-16 h-16 border-b-4 border-r-4 border-yellow-300/80 opacity-60"></div>
-    </button>
-
-    <!-- Kết quả số tiền -->
-    <div
-      id="resultContainer"
-      class="mt-10 text-center opacity-0 pointer-events-none"
-    >
-      <p id="resultLabel" class="text-sm sm:text-base text-yellow-100 mb-2">
-        Bạn đã nhận được
-      </p>
-      <p
-        id="resultAmount"
-        class="text-4xl sm:text-5xl font-extrabold text-yellow-300 drop-shadow-xl"
-      >
-        <!-- Số tiền sẽ gán bằng JS -->
-      </p>
-      <p
-        id="resultNote"
-        class="mt-4 text-xs sm:text-sm text-yellow-100/80"
-      ></p>
-    </div>
-
-    <!-- Ghi chú nhỏ -->
-    <div class="absolute bottom-4 left-0 right-0 text-center text-[11px] text-yellow-100/70 px-4">
-      Mỗi lần tải lại trang trong cùng phiên chỉ nhận được một phần lì xì khác nhau. Tổng cộng có 12 phần lộc.
-    </div>
-  </div>
-
-  <script>
-    // ==============================
-    // CẤU HÌNH DANH SÁCH LÌ XÌ
-    // ==============================
-    // Danh sách chính xác:
-    // - 2 phần 10.000đ
-    // - 1 phần 20.000đ
-    // - 2 phần 100.000đ
-    // - 7 phần 50.000đ
-    const LIXI_AMOUNTS = [
-      "10.000đ",
-      "10.000đ",
-      "20.000đ",
-      "20.000đ",
-      "40.000đ",
-      "40.000đ",
-      "50.000đ",
-      "50.000đ",
-      "70.000đ",
-      "70.000đ",
-      "100.000đ",
-      "100.000đ",
-    ];
-
-    // Khóa lưu trữ trong localStorage để tránh trùng trong cùng session
-    const STORAGE_KEY = "lixi_game_used_indices_v1";
-
-    // Hàm lấy danh sách index đã dùng từ localStorage
-    function getUsedIndices() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        // Lọc đảm bảo index hợp lệ
-        return parsed.filter(
-          (i) => Number.isInteger(i) && i >= 0 && i < LIXI_AMOUNTS.length
+    <style>
+      /* Màu nền Tết và font chung */
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: radial-gradient(
+          circle at top,
+          #ffecd2 0,
+          #ff4b2b 40%,
+          #7c0a02 100%
         );
-      } catch (e) {
-        return [];
+        min-height: 100vh;
       }
-    }
 
-    // Lưu index đã dùng vào localStorage
-    function saveUsedIndices(indices) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(indices));
-      } catch (e) {
-        // Nếu user chặn localStorage thì đơn giản là bỏ qua
+      /* Hiệu ứng hover cho bao lì xì */
+      .lixi-card {
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+        background: linear-gradient(145deg, #b30000, #ff4040);
+        border-radius: 1.5rem;
+        border: 2px solid rgba(255, 215, 0, 0.8);
+        position: relative;
+        overflow: hidden;
       }
-    }
 
-    // Lấy một index random chưa dùng
-    function getRandomAvailableIndex() {
-      const used = getUsedIndices();
-      const allIndices = LIXI_AMOUNTS.map((_, idx) => idx);
-      const available = allIndices.filter((idx) => !used.includes(idx));
-      if (available.length === 0) return null;
-      const randomIdx = Math.floor(Math.random() * available.length);
-      return available[randomIdx];
-    }
-
-    // Tạo hiệu ứng confetti đơn giản bằng JS + CSS
-    function launchConfetti() {
-      const colors = ["#ffd700", "#ffecb3", "#ff4b2b", "#ff9800", "#ffffff"];
-      const numPieces = 80;
-
-      for (let i = 0; i < numPieces; i++) {
-        const piece = document.createElement("div");
-        piece.classList.add("confetti-piece");
-
-        // Vị trí và tham số random
-        const left = Math.random() * 100; // %
-        const delay = Math.random() * 0.7; // giây
-        const duration = 2.5 + Math.random() * 1.5; // giây
-        const color = colors[Math.floor(Math.random() * colors.length)];
-
-        piece.style.left = left + "vw";
-        piece.style.backgroundColor = color;
-        piece.style.animation = `confettiFall ${duration}s linear ${delay}s forwards`;
-
-        document.body.appendChild(piece);
-
-        // Xóa sau khi rơi xong
-        setTimeout(() => {
-          piece.remove();
-        }, (duration + delay) * 1000 + 200);
+      .lixi-card::before {
+        /* Hoa văn nhẹ */
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background-image:
+          radial-gradient(
+            circle at 10% 20%,
+            rgba(255, 255, 255, 0.12) 0,
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 90% 80%,
+            rgba(255, 255, 255, 0.1) 0,
+            transparent 55%
+          );
+        opacity: 0.8;
+        pointer-events: none;
       }
-    }
 
-    // ==============================
-    // XỬ LÝ GIAO DIỆN & CLICK
-    // ==============================
-    const lixiButton = document.getElementById("lixiButton");
-    const resultContainer = document.getElementById("resultContainer");
-    const resultAmount = document.getElementById("resultAmount");
-    const resultNote = document.getElementById("resultNote");
-    const resultLabel = document.getElementById("resultLabel");
-    const gifWall = document.getElementById("gifWall");
-    const gif1 = document.getElementById("gif1");
-
-    // GIF theo mệnh giá (có thể thay link tuỳ ý)
-    // Lưu ý: đây chỉ là ảnh GIF, cần Internet để tải.
-    const GIF_BY_AMOUNT = {
-      default: [
-        "https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif", // fireworks
-        "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif", // confetti
-        "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif", // sparkle
-        "https://media.giphy.com/media/3oz8xG8KrEueOmZ19m/giphy.gif", // party
-      ],
-      "10.000đ": [
-        "https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif", // yay
-        "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif", // celebration
-        "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif", // sparkle
-      ],
-      "20.000đ": [
-        "https://media.giphy.com/media/xT0GqFhyNd0Wmfo6sM/giphy.gif", // festive
-        "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif", // confetti
-        "https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif", // fireworks
-      ],
-      "50.000đ": [
-        "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif", // celebration
-        "https://media.giphy.com/media/3oz8xG8KrEueOmZ19m/giphy.gif", // party
-        "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif", // confetti
-      ],
-      "100.000đ": [
-        "https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif", // fireworks
-        "https://media.giphy.com/media/3oz8xG8KrEueOmZ19m/giphy.gif", // party
-        "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif", // sparkle
-      ],
-      none: [
-        "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif",
-        "https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif",
-        "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
-      ],
-    };
-
-    function pickUniqueRandom(array, count) {
-      const copy = [...array];
-      const picked = [];
-      const n = Math.min(count, copy.length);
-      for (let i = 0; i < n; i++) {
-        const idx = Math.floor(Math.random() * copy.length);
-        picked.push(copy[idx]);
-        copy.splice(idx, 1);
+      .lixi-card:hover {
+        transform: translateY(-6px) scale(1.03);
+        box-shadow: 0 18px 35px rgba(0, 0, 0, 0.45);
+        cursor: pointer;
       }
-      return picked;
-    }
 
-    // Fallback nhỏ (SVG inline) để tránh khoảng trống nếu GIF lỗi tải
-    const FALLBACK_SVG = (() => {
-      const svg = `
+      /* Ruy băng vàng giữa bao lì xì */
+      .lixi-ribbon {
+        background: linear-gradient(90deg, #ffd700, #fff7a0, #ffd700);
+        box-shadow: inset 0 0 0 1px rgba(128, 64, 0, 0.4);
+      }
+
+      /* Icon đồng tiền tròn */
+      .coin {
+        background: radial-gradient(
+          circle at 30% 30%,
+          #fff9c4 0,
+          #ffd700 40%,
+          #e6b800 65%,
+          #b8860b 100%
+        );
+        box-shadow:
+          0 0 0 2px rgba(120, 63, 4, 0.8),
+          0 6px 10px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Hiệu ứng rung nhẹ khi click */
+      @keyframes shake {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        20% {
+          transform: translate(-2px, 1px) rotate(-2deg);
+        }
+        40% {
+          transform: translate(2px, -1px) rotate(2deg);
+        }
+        60% {
+          transform: translate(-2px, 1px) rotate(-1deg);
+        }
+        80% {
+          transform: translate(2px, -1px) rotate(1deg);
+        }
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+      }
+
+      .animate-shake {
+        animation: shake 0.4s ease-in-out;
+      }
+
+      /* Hiệu ứng mở bao lì xì (scale + fade out) */
+      @keyframes openEnvelope {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.3) rotate(10deg);
+          opacity: 0;
+        }
+      }
+
+      .animate-open {
+        animation: openEnvelope 0.45s ease forwards;
+      }
+
+      /* Hiệu ứng số tiền scale từ nhỏ đến lớn */
+      @keyframes moneyPop {
+        0% {
+          transform: scale(0.1);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(1.1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .animate-money-pop {
+        animation: moneyPop 0.5s ease-out forwards;
+      }
+
+      /* Confetti đơn giản */
+      .confetti-piece {
+        position: fixed;
+        width: 8px;
+        height: 16px;
+        top: -20px;
+        border-radius: 2px;
+        opacity: 0.9;
+        pointer-events: none;
+        z-index: 40;
+      }
+
+      @keyframes confettiFall {
+        0% {
+          transform: translate3d(0, -100%, 0) rotateZ(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translate3d(0, 110vh, 0) rotateZ(360deg);
+          opacity: 0.3;
+        }
+      }
+
+      /* Responsive nhỏ cho mobile */
+      @media (max-width: 640px) {
+        .lixi-card {
+          width: 220px;
+          height: 360px;
+        }
+      }
+
+      @media (min-width: 641px) {
+        .lixi-card {
+          width: 260px;
+          height: 420px;
+        }
+      }
+
+      /* Cụm GIF trang trí (chỉ hiện sau khi bốc lì xì) */
+      .gif-wall {
+        display: none;
+      }
+
+      .gif-wall.show {
+        display: block;
+      }
+
+      /* Nháy nhẹ khi đổi GIF theo mệnh giá */
+      @keyframes gifSwapPop {
+        0% {
+          transform: translateY(2px) scale(0.99);
+          filter: saturate(0.95);
+        }
+        55% {
+          transform: translateY(0) scale(1.01);
+          filter: saturate(1.08);
+        }
+        100% {
+          transform: translateY(0) scale(1);
+          filter: saturate(1);
+        }
+      }
+
+      .gif-wall.swap {
+        animation: gifSwapPop 0.35s ease-out;
+      }
+
+      .gif-card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 215, 0, 0.35);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(6px);
+      }
+
+      .gif-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0.75rem;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center text-white">
+    <!-- Container chính -->
+    <div
+      id="app"
+      class="w-full min-h-screen flex flex-col items-center justify-center px-4 relative"
+    >
+      <!-- Tiêu đề -->
+      <div class="text-center mb-5 space-y-2">
+        <h1
+          class="text-3xl sm:text-4xl font-extrabold tracking-wide text-yellow-300 drop-shadow-lg"
+        >
+          Bốc Lì Xì May Mắn
+        </h1>
+        <p class="text-sm sm:text-base text-yellow-100/90">
+          Chạm vào bao lì xì để nhận lộc đầu năm nhé!
+        </p>
+      </div>
+
+      <!-- GIF trang trí: chỉ hiển thị sau khi bốc lì xì -->
+      <div
+        id="gifWall"
+        class="gif-wall mb-6 w-full max-w-md mx-auto"
+        aria-label="GIF chúc mừng"
+      >
+        <div class="gif-card rounded-xl p-1 aspect-[4/5] overflow-hidden">
+          <img
+            id="gif1"
+            class="gif-img"
+            alt="GIF chúc mừng năm mới"
+            loading="lazy"
+          />
+        </div>
+        <p class="text-center mt-2 text-[11px] text-yellow-100/70">
+          GIF sẽ đổi theo mệnh giá bạn nhận được. (Cần Internet để tải)
+        </p>
+      </div>
+
+      <!-- Bao lì xì -->
+      <button
+        id="lixiButton"
+        class="lixi-card relative flex flex-col items-center justify-between py-10 px-6 focus:outline-none"
+        aria-label="Bốc lì xì may mắn"
+      >
+        <!-- Chữ Phúc -->
+        <div class="flex-1 flex flex-col items-center justify-center z-10">
+          <div
+            class="coin w-20 h-20 rounded-full flex items-center justify-center mb-4"
+          >
+            <span class="text-3xl font-extrabold text-red-800 drop-shadow"
+              >福</span
+            >
+          </div>
+          <div class="text-center space-y-1">
+            <p class="text-lg font-semibold tracking-widest text-yellow-200">
+              LÌ XÌ
+            </p>
+            <p class="text-xs uppercase tracking-[0.2em] text-yellow-100/90">
+              Chúc Mừng Năm Mới
+            </p>
+          </div>
+        </div>
+
+        <!-- Ruy băng vàng -->
+        <div
+          class="lixi-ribbon w-full py-2 mt-6 mb-2 flex items-center justify-center z-10"
+        >
+          <span
+            class="text-xs font-bold uppercase tracking-[0.25em] text-red-900"
+          >
+            MỞ BAO LÌ XÌ
+          </span>
+        </div>
+
+        <!-- Họa tiết góc -->
+        <div
+          class="absolute -top-1 -left-1 w-16 h-16 border-t-4 border-l-4 border-yellow-300/80 opacity-60"
+        ></div>
+        <div
+          class="absolute -bottom-1 -right-1 w-16 h-16 border-b-4 border-r-4 border-yellow-300/80 opacity-60"
+        ></div>
+      </button>
+
+      <!-- Kết quả số tiền -->
+      <div
+        id="resultContainer"
+        class="mt-10 text-center opacity-0 pointer-events-none"
+      >
+        <p id="resultLabel" class="text-sm sm:text-base text-yellow-100 mb-2">
+          Bạn đã nhận được
+        </p>
+        <p
+          id="resultAmount"
+          class="text-4xl sm:text-5xl font-extrabold text-yellow-300 drop-shadow-xl"
+        >
+          <!-- Số tiền sẽ gán bằng JS -->
+        </p>
+        <p
+          id="resultNote"
+          class="mt-4 text-xs sm:text-sm text-yellow-100/80"
+        ></p>
+      </div>
+
+      <!-- Ghi chú nhỏ -->
+      <div
+        class="absolute bottom-4 left-0 right-0 text-center text-[11px] text-yellow-100/70 px-4"
+      >
+        Mỗi lần tải lại trang trong cùng phiên chỉ nhận được một phần lì xì khác
+        nhau. Tổng cộng có 12 phần lộc.
+      </div>
+    </div>
+
+    <script>
+      // ==============================
+      // CẤU HÌNH DANH SÁCH LÌ XÌ
+      // ==============================
+      // Danh sách chính xác:
+      // - 2 phần 10.000đ
+      // - 1 phần 20.000đ
+      // - 2 phần 100.000đ
+      // - 7 phần 50.000đ
+      const LIXI_AMOUNTS = [
+        "100.000đ",
+        "20.000đ",
+        "10.000đ",
+        "20.000đ",
+        "70.000đ",
+        "50.000đ",
+        "100.000đ",
+        "40.000đ",
+        "50.000đ",
+        "10.000đ",
+        "40.000đ",
+        "70.000đ",
+      ];
+
+      // Khóa lưu trữ trong localStorage để tránh trùng trong cùng session
+      const STORAGE_KEY = "lixi_game_used_indices_v1";
+
+      // Hàm lấy danh sách index đã dùng từ localStorage
+      function getUsedIndices() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          // Lọc đảm bảo index hợp lệ
+          return parsed.filter(
+            (i) => Number.isInteger(i) && i >= 0 && i < LIXI_AMOUNTS.length,
+          );
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // Lưu index đã dùng vào localStorage
+      function saveUsedIndices(indices) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(indices));
+        } catch (e) {
+          // Nếu user chặn localStorage thì đơn giản là bỏ qua
+        }
+      }
+
+      // Lấy một index random chưa dùng
+      function getRandomAvailableIndex() {
+        const used = getUsedIndices();
+        const allIndices = LIXI_AMOUNTS.map((_, idx) => idx);
+        const available = allIndices.filter((idx) => !used.includes(idx));
+        if (available.length === 0) return null;
+        const randomIdx = Math.floor(Math.random() * available.length);
+        return available[randomIdx];
+      }
+
+      // Tạo hiệu ứng confetti đơn giản bằng JS + CSS
+      function launchConfetti() {
+        const colors = ["#ffd700", "#ffecb3", "#ff4b2b", "#ff9800", "#ffffff"];
+        const numPieces = 80;
+
+        for (let i = 0; i < numPieces; i++) {
+          const piece = document.createElement("div");
+          piece.classList.add("confetti-piece");
+
+          // Vị trí và tham số random
+          const left = Math.random() * 100; // %
+          const delay = Math.random() * 0.7; // giây
+          const duration = 2.5 + Math.random() * 1.5; // giây
+          const color = colors[Math.floor(Math.random() * colors.length)];
+
+          piece.style.left = left + "vw";
+          piece.style.backgroundColor = color;
+          piece.style.animation = `confettiFall ${duration}s linear ${delay}s forwards`;
+
+          document.body.appendChild(piece);
+
+          // Xóa sau khi rơi xong
+          setTimeout(
+            () => {
+              piece.remove();
+            },
+            (duration + delay) * 1000 + 200,
+          );
+        }
+      }
+
+      // ==============================
+      // XỬ LÝ GIAO DIỆN & CLICK
+      // ==============================
+      const lixiButton = document.getElementById("lixiButton");
+      const resultContainer = document.getElementById("resultContainer");
+      const resultAmount = document.getElementById("resultAmount");
+      const resultNote = document.getElementById("resultNote");
+      const resultLabel = document.getElementById("resultLabel");
+      const gifWall = document.getElementById("gifWall");
+      const gif1 = document.getElementById("gif1");
+
+      // GIF theo mệnh giá (có thể thay link tuỳ ý)
+      // Lưu ý: đây chỉ là ảnh GIF, cần Internet để tải.
+      const GIF_BY_AMOUNT = {
+        default: [
+          "https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif", // fireworks
+          "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif", // confetti
+          "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif", // sparkle
+          "https://media.giphy.com/media/3oz8xG8KrEueOmZ19m/giphy.gif", // party
+        ],
+        "10.000đ": [
+          "https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif", // yay
+          "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif", // celebration
+          "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif", // sparkle
+        ],
+        "20.000đ": [
+          "https://media.giphy.com/media/xT0GqFhyNd0Wmfo6sM/giphy.gif", // festive
+          "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif", // confetti
+          "https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif", // fireworks
+        ],
+        "50.000đ": [
+          "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif", // celebration
+          "https://media.giphy.com/media/3oz8xG8KrEueOmZ19m/giphy.gif", // party
+          "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif", // confetti
+        ],
+        "100.000đ": [
+          "https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif", // fireworks
+          "https://media.giphy.com/media/3oz8xG8KrEueOmZ19m/giphy.gif", // party
+          "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif", // sparkle
+        ],
+        none: [
+          "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif",
+          "https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif",
+          "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+        ],
+      };
+
+      function pickUniqueRandom(array, count) {
+        const copy = [...array];
+        const picked = [];
+        const n = Math.min(count, copy.length);
+        for (let i = 0; i < n; i++) {
+          const idx = Math.floor(Math.random() * copy.length);
+          picked.push(copy[idx]);
+          copy.splice(idx, 1);
+        }
+        return picked;
+      }
+
+      // Fallback nhỏ (SVG inline) để tránh khoảng trống nếu GIF lỗi tải
+      const FALLBACK_SVG = (() => {
+        const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="420" height="520">
           <defs>
             <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
@@ -414,114 +507,117 @@
           <text x="210" y="330" text-anchor="middle" font-size="18" font-family="system-ui" fill="#fff7a0">Chúc mừng năm mới!</text>
         </svg>
       `.trim();
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    })();
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      })();
 
-    function setGif(imgEl, url) {
-      imgEl.onerror = () => {
-        imgEl.onerror = null;
-        imgEl.src = FALLBACK_SVG;
-      };
-      imgEl.src = url || FALLBACK_SVG;
-    }
-
-    function setGifsForAmount(amount) {
-      const key = amount && GIF_BY_AMOUNT[amount] ? amount : (amount ? "default" : "default");
-      const pool = GIF_BY_AMOUNT[key] || GIF_BY_AMOUNT.default;
-      const picked = pickUniqueRandom(pool, 1);
-
-      // Nháy nhẹ để người dùng cảm thấy “đổi nội dung”
-      gifWall.classList.remove("swap");
-      void gifWall.offsetWidth; // reflow để restart animation
-      gifWall.classList.add("swap");
-
-      // Hiện gifWall với hiệu ứng
-      gifWall.classList.add("show");
-      
-      // Chỉ set 1 GIF
-      setGif(gif1, picked[0]);
-    }
-
-    // Biến cờ để tránh click nhiều lần trong 1 lần mở
-    let hasOpenedThisLoad = false;
-
-    lixiButton.addEventListener("click", () => {
-      if (hasOpenedThisLoad) return;
-      hasOpenedThisLoad = true;
-
-      // Thêm hiệu ứng rung
-      lixiButton.classList.add("animate-shake");
-
-      // Sau khi rung xong, thêm hiệu ứng mở
-      setTimeout(() => {
-        lixiButton.classList.remove("animate-shake");
-        lixiButton.classList.add("animate-open");
-      }, 400);
-
-      // Sau khi mở xong, hiện kết quả
-      setTimeout(() => {
-        // Xử lý random số tiền không trùng trong session
-        const idx = getRandomAvailableIndex();
-
-        if (idx === null) {
-          // Hết phần lì xì
-          resultAmount.textContent = "HẾT LÌ XÌ";
-          resultLabel.textContent = "Ôi tiếc quá!";
-          resultNote.textContent =
-            `Tất cả ${LIXI_AMOUNTS.length} phần lì xì trong phiên này đã được bốc hết. Hãy quay lại sau nhé!`;
-          setGifsForAmount("none");
-        } else {
-          const usedBefore = getUsedIndices();
-          const newUsed = [...usedBefore, idx];
-          saveUsedIndices(newUsed);
-
-          const amount = LIXI_AMOUNTS[idx];
-          resultAmount.textContent = amount;
-          resultLabel.textContent = "Bạn đã nhận được";
-          // Đổi GIF theo đúng mệnh giá nhận được
-          setGifsForAmount(amount);
-          const leftCount = LIXI_AMOUNTS.length - newUsed.length;
-          if (leftCount > 0) {
-            resultNote.textContent =
-              "Chúc bạn một năm mới an khang thịnh vượng! (Còn " +
-              leftCount +
-              " phần lì xì khác trong phiên này)";
-          } else {
-            resultNote.textContent =
-              "Bạn là người bốc phần lì xì cuối cùng trong phiên này. Chúc mừng và chúc một năm mới đại phát!";
-          }
-        }
-
-        // Ẩn nút bao lì xì và vô hiệu hóa click vĩnh viễn cho lần tải trang này
-        lixiButton.style.pointerEvents = "none";
-        lixiButton.style.display = "none";
-
-        // Hiện khối kết quả với hiệu ứng scale
-        resultContainer.style.opacity = "1";
-        resultContainer.style.pointerEvents = "auto";
-        resultAmount.classList.add("animate-money-pop");
-
-        // Bắn confetti
-        launchConfetti();
-      }, 400 + 450); // thời gian rung + thời gian mở
-    });
-
-    // Nếu user đã bốc hết phần trong session trước đó, có thể hiển thị thông tin ngay
-    (function showHintIfAllUsed() {
-      const used = getUsedIndices();
-      if (used.length >= LIXI_AMOUNTS.length) {
-        // Gợi ý nhỏ cho người dùng: nếu họ muốn reset, có thể xóa localStorage (không bắt buộc)
-        lixiButton.style.display = "none"; // Ẩn bao lì xì
-        resultContainer.style.opacity = "1";
-        resultContainer.style.pointerEvents = "auto";
-        resultAmount.textContent = `Hết ${LIXI_AMOUNTS.length} phần!`;
-        resultLabel.textContent = "Thông báo";
-        resultNote.textContent =
-          `Bạn đã bốc đủ ${LIXI_AMOUNTS.length} phần lì xì trong phiên này. Để bắt đầu lại, hãy xóa dữ liệu trang trong trình duyệt (localStorage).`;
-        // Đổi sang bộ GIF "hết lì xì"
-        setGifsForAmount("none");
+      function setGif(imgEl, url) {
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          imgEl.src = FALLBACK_SVG;
+        };
+        imgEl.src = url || FALLBACK_SVG;
       }
-    })();
-  </script>
-</body>
+
+      function setGifsForAmount(amount) {
+        const key =
+          amount && GIF_BY_AMOUNT[amount]
+            ? amount
+            : amount
+              ? "default"
+              : "default";
+        const pool = GIF_BY_AMOUNT[key] || GIF_BY_AMOUNT.default;
+        const picked = pickUniqueRandom(pool, 1);
+
+        // Nháy nhẹ để người dùng cảm thấy “đổi nội dung”
+        gifWall.classList.remove("swap");
+        void gifWall.offsetWidth; // reflow để restart animation
+        gifWall.classList.add("swap");
+
+        // Hiện gifWall với hiệu ứng
+        gifWall.classList.add("show");
+
+        // Chỉ set 1 GIF
+        setGif(gif1, picked[0]);
+      }
+
+      // Biến cờ để tránh click nhiều lần trong 1 lần mở
+      let hasOpenedThisLoad = false;
+
+      lixiButton.addEventListener("click", () => {
+        if (hasOpenedThisLoad) return;
+        hasOpenedThisLoad = true;
+
+        // Thêm hiệu ứng rung
+        lixiButton.classList.add("animate-shake");
+
+        // Sau khi rung xong, thêm hiệu ứng mở
+        setTimeout(() => {
+          lixiButton.classList.remove("animate-shake");
+          lixiButton.classList.add("animate-open");
+        }, 400);
+
+        // Sau khi mở xong, hiện kết quả
+        setTimeout(() => {
+          // Xử lý random số tiền không trùng trong session
+          const idx = getRandomAvailableIndex();
+
+          if (idx === null) {
+            // Hết phần lì xì
+            resultAmount.textContent = "HẾT LÌ XÌ";
+            resultLabel.textContent = "Ôi tiếc quá!";
+            resultNote.textContent = `Tất cả ${LIXI_AMOUNTS.length} phần lì xì trong phiên này đã được bốc hết. Hãy quay lại sau nhé!`;
+            setGifsForAmount("none");
+          } else {
+            const usedBefore = getUsedIndices();
+            const newUsed = [...usedBefore, idx];
+            saveUsedIndices(newUsed);
+
+            const amount = LIXI_AMOUNTS[idx];
+            resultAmount.textContent = amount;
+            resultLabel.textContent = "Bạn đã nhận được";
+            // Đổi GIF theo đúng mệnh giá nhận được
+            setGifsForAmount(amount);
+            const leftCount = LIXI_AMOUNTS.length - newUsed.length;
+            if (leftCount > 0) {
+              resultNote.textContent =
+                "Chúc bạn một năm mới an khang thịnh vượng! (Còn " +
+                leftCount +
+                " phần lì xì khác trong phiên này)";
+            } else {
+              resultNote.textContent =
+                "Bạn là người bốc phần lì xì cuối cùng trong phiên này. Chúc mừng và chúc một năm mới đại phát!";
+            }
+          }
+
+          // Ẩn nút bao lì xì và vô hiệu hóa click vĩnh viễn cho lần tải trang này
+          lixiButton.style.pointerEvents = "none";
+          lixiButton.style.display = "none";
+
+          // Hiện khối kết quả với hiệu ứng scale
+          resultContainer.style.opacity = "1";
+          resultContainer.style.pointerEvents = "auto";
+          resultAmount.classList.add("animate-money-pop");
+
+          // Bắn confetti
+          launchConfetti();
+        }, 400 + 450); // thời gian rung + thời gian mở
+      });
+
+      // Nếu user đã bốc hết phần trong session trước đó, có thể hiển thị thông tin ngay
+      (function showHintIfAllUsed() {
+        const used = getUsedIndices();
+        if (used.length >= LIXI_AMOUNTS.length) {
+          // Gợi ý nhỏ cho người dùng: nếu họ muốn reset, có thể xóa localStorage (không bắt buộc)
+          lixiButton.style.display = "none"; // Ẩn bao lì xì
+          resultContainer.style.opacity = "1";
+          resultContainer.style.pointerEvents = "auto";
+          resultAmount.textContent = `Hết ${LIXI_AMOUNTS.length} phần!`;
+          resultLabel.textContent = "Thông báo";
+          resultNote.textContent = `Bạn đã bốc đủ ${LIXI_AMOUNTS.length} phần lì xì trong phiên này. Để bắt đầu lại, hãy xóa dữ liệu trang trong trình duyệt (localStorage).`;
+          // Đổi sang bộ GIF "hết lì xì"
+          setGifsForAmount("none");
+        }
+      })();
+    </script>
+  </body>
 </html>
